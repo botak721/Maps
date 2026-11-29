@@ -101,3 +101,13 @@ test('rankRoutes flags passenger orders with "Selesaikan dulu"', () => {
 
   assert.ok(result.warnings.some((w) => w.type === 'passenger_priority'));
 });
+
+test('generateValidSequences returns 90 valid permutations for 3 orders', () => {
+  const orders = [
+    { id: '1', app: 'Gojek', type: 'makanan' },
+    { id: '2', app: 'Grab', type: 'barang' },
+    { id: '3', app: 'ShopeeFood', type: 'makanan' },
+  ];
+  const seqs = generateValidSequences(orders);
+  assert.equal(seqs.length, 90);
+});

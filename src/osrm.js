@@ -1,6 +1,7 @@
 import { buildFallbackMatrix } from './routing.js';
 
 const OSRM_BASE = 'https://router.project-osrm.org';
+const PHOTON_BASE = 'https://photon.komoot.io/api/';
 const NOMINATIM_BASE = 'https://nominatim.openstreetmap.org';
 
 /**
@@ -48,18 +49,63 @@ export async function fetchRouteGeometry(orderedPoints) {
   }
 }
 
+function formatPhotonLabel(props) {
+  const parts = [props.name, props.street, props.district || props.city || props.county]
+    .filter(Boolean);
+  return [...new Set(parts)].slice(0, 3).join(', ') || 'Lokasi';
+}
+
 /**
- * Geocode a text address in Indonesia using Nominatim OpenStreetMap.
+ * Search places/addresses in Indonesia using Photon (biased near driver), with Nominatim fallback.
  */
-export async function geocodeAddress(query) {
-  const url = `${NOMINATIM_BASE}/search?format=json&limit=1&countrycodes=id&q=${encodeURIComponent(query)}`;
-  const res = await fetch(url, { signal: AbortSignal.timeout(6000) });
-  if (!res.ok) throw new Error(`Nominatim HTTP ${res.status}`);
-  const items = await res.json();
-  if (!items.length) return null;
-  return {
-    lat: Number(items[0].lat),
-    lng: Number(items[0].lon),
-    label: items[0].display_name.split(',').slice(0, 2).join(',').trim(),
-  };
+export async function searchPlaces(query, near = { lat: -6.2, lng: 106.8 }) {
+  const q = query.trim();
+  if (q.length < 2) return [];
+
+  try {
+    const params = new URLSearchParams({
+      q,
+      limit: '5',
+      lat: String(near.lat),
+      lon: String(near.lng),
+    });
+    const res = await fetch(`${PHOTON_BASE}?${params}`, { signal: AbortSignal.timeout(5000) });
+    if (res.ok) {
+      const data = await res.json();
+      const idFeatures = (data.features || []).filter(
+        (f) => !f.properties?.countrycode || f.properties.countrycode === 'ID'
+      );
+      if (idFeatures.length) {
+        return idFeatures.slice(0, 5).map((f) => ({
+          lat: f.geometry.coordinates[1],
+          lng: f.geometry.coordinates[0],
+          label: formatPhotonLabel(f.properties || {}),
+        }));
+      }
+    }
+  } catch {
+    // Fall through to Nominatim
+  }
+
+  try {
+    const url = `${NOMINATIM_BASE}/search?format=json&limit=5&countrycodes=id&q=${encodeURIComponent(q)}`;
+    const res = await fetch(url, { signal: AbortSignal.timeout(5000) });
+    if (!res.ok) return [];
+    const items = await res.json();
+    return items.map((item) => ({
+      lat: Number(item.lat),
+      lng: Number(item.lon),
+      label: item.display_name.split(',').slice(0, 3).join(', ').trim(),
+    }));
+  } catch {
+    return [];
+  }
+}
+
+/**
+ * Geocode a single address/place name to its best matching point.
+ */
+export async function geocodeAddress(query, near) {
+  const results = await searchPlaces(query, near);
+  return results[0] || null;
 }

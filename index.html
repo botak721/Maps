@@ -3,18 +3,21 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>JalurKu — Rute Multi-Order</title>
+  <title>JalurKu — Rute Multi-Order Ojol</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;600;700&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="" />
   <link rel="stylesheet" href="./style.css" />
 </head>
 <body>
   <header class="app-header">
     <div class="brand">
-      <h1>JalurKu</h1>
-      <span class="tag">MVP</span>
+      <div class="brand-mark">J</div>
+      <div>
+        <h1>JalurKu</h1>
+        <div class="brand-sub">Rute Multi-Order</div>
+      </div>
     </div>
     <div class="header-actions">
       <button type="button" id="btn-gps" class="btn-sm">Lokasi Saya</button>
@@ -32,104 +35,21 @@
     </section>
 
     <section class="panel">
-      <!-- Driver position -->
       <div class="card">
-        <div class="card-head">
-          <span class="card-title">Posisi Driver</span>
+        <div class="card-head" style="margin-bottom: 6px;">
+          <div class="card-title-row">
+            <span class="order-dot" style="--order-color: #ffffff;"></span>
+            <span class="card-title">Posisi Driver</span>
+          </div>
           <button type="button" id="btn-pin-driver" class="btn-sm btn-pin">Pin Peta</button>
         </div>
         <div id="driver-status" class="loc-status tabular">Default: Jakarta Pusat (-6.1754, 106.8272)</div>
       </div>
 
-      <!-- Order 1 -->
-      <div class="card">
-        <div class="card-head">
-          <span class="card-title">Order 1</span>
-          <span class="badge-o1">WARNA HIJAU</span>
-        </div>
-        <div class="row-2">
-          <div>
-            <label for="o1-app">Aplikasi</label>
-            <select id="o1-app">
-              <option value="Gojek">Gojek</option>
-              <option value="Grab">Grab</option>
-              <option value="ShopeeFood">ShopeeFood</option>
-              <option value="Maxim">Maxim</option>
-              <option value="Lainnya">Lainnya</option>
-            </select>
-          </div>
-          <div>
-            <label for="o1-type">Jenis Order</label>
-            <select id="o1-type">
-              <option value="makanan">Makanan</option>
-              <option value="barang">Barang</option>
-              <option value="penumpang">Penumpang</option>
-            </select>
-          </div>
-        </div>
-        <div class="loc-field">
-          <label for="o1-pickup-input">Jemput (tautan Maps / koordinat / alamat)</label>
-          <div class="loc-input-row">
-            <input id="o1-pickup-input" type="text" placeholder="Tempel link Maps atau ketik alamat..." />
-            <button type="button" class="btn-pin" data-target="o1-pickup">Pin</button>
-          </div>
-          <div id="o1-pickup-status" class="loc-status tabular">Belum dipilih</div>
-        </div>
-        <div class="loc-field">
-          <label for="o1-dropoff-input">Antar (tautan Maps / koordinat / alamat)</label>
-          <div class="loc-input-row">
-            <input id="o1-dropoff-input" type="text" placeholder="Tempel link Maps atau ketik alamat..." />
-            <button type="button" class="btn-pin" data-target="o1-dropoff">Pin</button>
-          </div>
-          <div id="o1-dropoff-status" class="loc-status tabular">Belum dipilih</div>
-        </div>
-      </div>
+      <div id="orders-container" style="display: flex; flex-direction: column; gap: 14px;"></div>
 
-      <!-- Order 2 -->
-      <div class="card">
-        <div class="card-head">
-          <span class="card-title">Order 2</span>
-          <span class="badge-o2">WARNA AMBER</span>
-        </div>
-        <div class="row-2">
-          <div>
-            <label for="o2-app">Aplikasi</label>
-            <select id="o2-app">
-              <option value="Grab" selected>Grab</option>
-              <option value="Gojek">Gojek</option>
-              <option value="ShopeeFood">ShopeeFood</option>
-              <option value="Maxim">Maxim</option>
-              <option value="Lainnya">Lainnya</option>
-            </select>
-          </div>
-          <div>
-            <label for="o2-type">Jenis Order</label>
-            <select id="o2-type">
-              <option value="barang" selected>Barang</option>
-              <option value="makanan">Makanan</option>
-              <option value="penumpang">Penumpang</option>
-            </select>
-          </div>
-        </div>
-        <div class="loc-field">
-          <label for="o2-pickup-input">Jemput (tautan Maps / koordinat / alamat)</label>
-          <div class="loc-input-row">
-            <input id="o2-pickup-input" type="text" placeholder="Tempel link Maps atau ketik alamat..." />
-            <button type="button" class="btn-pin" data-target="o2-pickup">Pin</button>
-          </div>
-          <div id="o2-pickup-status" class="loc-status tabular">Belum dipilih</div>
-        </div>
-        <div class="loc-field">
-          <label for="o2-dropoff-input">Antar (tautan Maps / koordinat / alamat)</label>
-          <div class="loc-input-row">
-            <input id="o2-dropoff-input" type="text" placeholder="Tempel link Maps atau ketik alamat..." />
-            <button type="button" class="btn-pin" data-target="o2-dropoff">Pin</button>
-          </div>
-          <div id="o2-dropoff-status" class="loc-status tabular">Belum dipilih</div>
-        </div>
-      </div>
+      <button type="button" id="btn-add-order" class="btn-add-order">+ Tambah Order (maks 4)</button>
 
-      <!-- Mode & Options -->
       <div class="card">
         <div class="card-head">
           <span class="card-title">Mode Urutan</span>
@@ -137,18 +57,23 @@
         <div class="mode-grid" id="mode-grid">
           <button type="button" class="mode-btn active" data-mode="nearest">Terdekat dulu</button>
           <button type="button" class="mode-btn" data-mode="shortest">Total terpendek</button>
-          <button type="button" class="mode-btn" data-mode="priority-1">Prioritas Order 1</button>
-          <button type="button" class="mode-btn" data-mode="priority-2">Prioritas Order 2</button>
         </div>
-        <div style="margin-top: 10px;">
-          <label for="food-limit">Batas waktu tunggu makanan (menit)</label>
-          <input id="food-limit" type="number" min="5" max="60" value="15" />
+        <div class="row-2 priority-row">
+          <div>
+            <label for="priority-select">Prioritas Order</label>
+            <select id="priority-select">
+              <option value="none">Tidak ada</option>
+            </select>
+          </div>
+          <div>
+            <label for="food-limit">Batas tunggu makanan (mnt)</label>
+            <input id="food-limit" type="number" min="5" max="60" value="15" />
+          </div>
         </div>
       </div>
 
       <button type="button" id="btn-calc" class="btn-primary">Hitung Rute Gabungan</button>
 
-      <!-- Results -->
       <div id="results-card" class="card hidden">
         <div class="card-head">
           <span class="card-title">Hasil Rute</span>
