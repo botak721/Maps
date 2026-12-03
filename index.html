@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>JalurKu — Rute Multi-Order Ojol</title>
+  <title>JalurKu — Rute Ojol & Touring Motor</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
@@ -16,11 +16,12 @@
       <div class="brand-mark">J</div>
       <div>
         <h1>JalurKu</h1>
-        <div class="brand-sub">Rute Multi-Order</div>
+        <div class="brand-sub">Ojol & Touring Motor</div>
       </div>
     </div>
     <div class="header-actions">
-      <button type="button" id="btn-gps" class="btn-sm">Lokasi Saya</button>
+      <button type="button" id="btn-mobile-preview" class="btn-sm">Mode HP</button>
+      <button type="button" id="btn-gps" class="btn-sm">Lokasi</button>
       <button type="button" id="btn-demo" class="btn-sm">Contoh</button>
     </div>
   </header>
@@ -35,54 +36,146 @@
     </section>
 
     <section class="panel">
-      <div class="card">
-        <div class="card-head" style="margin-bottom: 6px;">
-          <div class="card-title-row">
-            <span class="order-dot" style="--order-color: #ffffff;"></span>
-            <span class="card-title">Posisi Driver</span>
-          </div>
-          <button type="button" id="btn-pin-driver" class="btn-sm btn-pin">Pin Peta</button>
-        </div>
-        <div id="driver-status" class="loc-status tabular">Default: Jakarta Pusat (-6.1754, 106.8272)</div>
+      <div class="tab-bar" id="app-tabs">
+        <button type="button" class="tab-btn active" data-tab="ojol">Multi-Order Ojol</button>
+        <button type="button" class="tab-btn" data-tab="touring">Touring Motor</button>
       </div>
 
-      <div id="orders-container" style="display: flex; flex-direction: column; gap: 14px;"></div>
-
-      <button type="button" id="btn-add-order" class="btn-add-order">+ Tambah Order (maks 4)</button>
-
-      <div class="card">
-        <div class="card-head">
-          <span class="card-title">Mode Urutan</span>
-        </div>
-        <div class="mode-grid" id="mode-grid">
-          <button type="button" class="mode-btn active" data-mode="nearest">Terdekat dulu</button>
-          <button type="button" class="mode-btn" data-mode="shortest">Total terpendek</button>
-        </div>
-        <div class="row-2 priority-row">
-          <div>
-            <label for="priority-select">Prioritas Order</label>
-            <select id="priority-select">
-              <option value="none">Tidak ada</option>
-            </select>
+      <!-- TAB 1: MULTI-ORDER OJOL -->
+      <div id="view-ojol" style="display: flex; flex-direction: column; gap: 14px;">
+        <div class="card">
+          <div class="card-head" style="margin-bottom: 6px;">
+            <div class="card-title-row">
+              <span class="order-dot" style="--order-color: #ffffff;"></span>
+              <span class="card-title">Posisi Driver</span>
+            </div>
+            <button type="button" id="btn-pin-driver" class="btn-sm btn-pin">Pin Peta</button>
           </div>
-          <div>
-            <label for="food-limit">Batas tunggu makanan (mnt)</label>
-            <input id="food-limit" type="number" min="5" max="60" value="15" />
+          <div id="driver-status" class="loc-status tabular">Default: Jakarta Pusat (-6.1754, 106.8272)</div>
+        </div>
+
+        <div id="orders-container" style="display: flex; flex-direction: column; gap: 14px;"></div>
+
+        <button type="button" id="btn-add-order" class="btn-add-order">+ Tambah Order (maks 4)</button>
+
+        <div class="card">
+          <div class="card-head">
+            <span class="card-title">Mode Urutan</span>
           </div>
+          <div class="mode-grid" id="mode-grid">
+            <button type="button" class="mode-btn active" data-mode="nearest">Terdekat dulu</button>
+            <button type="button" class="mode-btn" data-mode="shortest">Total terpendek</button>
+          </div>
+          <div class="row-2 priority-row">
+            <div>
+              <label for="priority-select">Prioritas Order</label>
+              <select id="priority-select">
+                <option value="none">Tidak ada</option>
+              </select>
+            </div>
+            <div>
+              <label for="food-limit">Batas tunggu makanan (mnt)</label>
+              <input id="food-limit" type="number" min="5" max="60" value="15" />
+            </div>
+          </div>
+        </div>
+
+        <button type="button" id="btn-calc" class="btn-primary">Hitung Rute Gabungan</button>
+
+        <div id="results-card" class="card hidden">
+          <div class="card-head">
+            <span class="card-title">Hasil Rute</span>
+            <span id="matrix-source" class="loc-status tabular"></span>
+          </div>
+          <div id="compare-strip" class="compare-strip"></div>
+          <div id="warnings-box" class="warnings" style="margin-top: 10px;"></div>
+          <div id="stop-list" class="stop-list" style="margin-top: 10px;"></div>
         </div>
       </div>
 
-      <button type="button" id="btn-calc" class="btn-primary">Hitung Rute Gabungan</button>
+      <!-- TAB 2: TOURING MOTOR -->
+      <div id="view-touring" class="hidden" style="display: flex; flex-direction: column; gap: 14px;">
+        <div class="card">
+          <div class="card-head">
+            <span class="card-title">Rute Touring (Non-Tol)</span>
+            <span class="loc-status">Koridor Jawa</span>
+          </div>
 
-      <div id="results-card" class="card hidden">
-        <div class="card-head">
-          <span class="card-title">Hasil Rute</span>
-          <span id="matrix-source" class="loc-status tabular"></span>
+          <div class="loc-field">
+            <label for="tour-origin-input">Kota / Titik Asal</label>
+            <div class="loc-input-row">
+              <input id="tour-origin-input" type="text" placeholder="Contoh: Jakarta / Monas..." />
+              <button type="button" class="btn-sm" id="tour-origin-search">Cari</button>
+              <button type="button" class="btn-sm btn-pin" id="tour-origin-pin">Pin</button>
+            </div>
+            <div id="tour-origin-suggestions" class="suggestions hidden"></div>
+            <div id="tour-origin-status" class="loc-status">Ketik nama kota/alamat atau pilih Contoh</div>
+          </div>
+
+          <div class="loc-field">
+            <label for="tour-dest-input">Kota / Titik Tujuan</label>
+            <div class="loc-input-row">
+              <input id="tour-dest-input" type="text" placeholder="Contoh: Yogyakarta / Malioboro..." />
+              <button type="button" class="btn-sm" id="tour-dest-search">Cari</button>
+              <button type="button" class="btn-sm btn-pin" id="tour-dest-pin">Pin</button>
+            </div>
+            <div id="tour-dest-suggestions" class="suggestions hidden"></div>
+            <div id="tour-dest-status" class="loc-status">Ketik nama kota/alamat atau pilih Contoh</div>
+          </div>
+
+          <div class="row-2" style="margin-top: 12px; margin-bottom: 0;">
+            <div>
+              <label for="tour-corridor">Koridor Jalur</label>
+              <select id="tour-corridor">
+                <option value="pantura">Pantura (Cirebon - Semarang)</option>
+                <option value="tengah">Jalur Tengah (Purwokerto - Magelang)</option>
+                <option value="selatan">Jalur Selatan (Tasik - Kebumen)</option>
+                <option value="custom">Waypoint Sendiri</option>
+              </select>
+            </div>
+            <div>
+              <label for="tour-rest">Interval istirahat (mnt)</label>
+              <input id="tour-rest" type="number" min="30" max="240" value="90" />
+            </div>
+          </div>
+
+          <div id="tour-custom-box" class="loc-field hidden" style="margin-top: 12px;">
+            <label for="tour-wp-input">Tambah Kota Waypoint</label>
+            <div class="loc-input-row">
+              <input id="tour-wp-input" type="text" placeholder="Contoh: Bandung / Purwokerto..." />
+              <button type="button" class="btn-sm" id="tour-wp-add">Tambah</button>
+            </div>
+          </div>
+
+          <div id="tour-waypoints-chips" class="chip-list"></div>
         </div>
 
-        <div id="compare-strip" class="compare-strip"></div>
-        <div id="warnings-box" class="warnings" style="margin-top: 10px;"></div>
-        <div id="stop-list" class="stop-list" style="margin-top: 10px;"></div>
+        <div style="display: grid; grid-template-columns: 1fr; gap: 8px;">
+          <button type="button" id="btn-tour-calc" class="btn-primary">Susun Rencana Per Etape</button>
+          <button type="button" id="btn-tour-compare">Bandingkan Pantura vs Jalur Selatan</button>
+        </div>
+
+        <div id="tour-results-card" class="card hidden">
+          <div class="card-head">
+            <span class="card-title">Rencana Per Etape</span>
+            <span id="tour-source" class="loc-status tabular"></span>
+          </div>
+
+          <div id="tour-summary" class="compare-strip"></div>
+
+          <div style="margin-top: 12px;">
+            <label>Cari Titik Bantu di Sepanjang Rute</label>
+            <div class="poi-bar" id="poi-bar">
+              <button type="button" class="btn-sm poi-btn" data-poi="spbu">SPBU</button>
+              <button type="button" class="btn-sm poi-btn" data-poi="masjid">Masjid</button>
+              <button type="button" class="btn-sm poi-btn" data-poi="makan">Makan</button>
+              <button type="button" class="btn-sm poi-btn" data-poi="bengkel">Bengkel</button>
+            </div>
+            <div id="poi-status" class="loc-status" style="margin-top: 6px;"></div>
+          </div>
+
+          <div id="tour-stages-list" class="stop-list" style="margin-top: 12px;"></div>
+        </div>
       </div>
     </section>
   </main>

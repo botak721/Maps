@@ -91,7 +91,7 @@ body {
 }
 
 @media (min-width: 920px) {
-  .layout {
+  body:not(.mobile-preview) .layout {
     grid-template-columns: 470px 1fr;
     min-height: calc(100vh - 57px);
   }
@@ -99,19 +99,36 @@ body {
 
 .map-wrap {
   position: relative;
-  height: 310px;
+  height: 320px;
   border-bottom: 1px solid var(--border);
 }
 
 @media (min-width: 920px) {
-  .map-wrap {
+  body:not(.mobile-preview) .map-wrap {
     order: 2;
     height: calc(100vh - 57px);
+    min-height: 460px;
     position: sticky;
     top: 57px;
     border-bottom: 0;
     border-left: 1px solid var(--border);
   }
+}
+
+body.mobile-preview {
+  background: #04060c;
+}
+
+body.mobile-preview .app-header,
+body.mobile-preview .layout {
+  max-width: 412px;
+  margin: 0 auto;
+  border-left: 1px solid var(--border);
+  border-right: 1px solid var(--border);
+}
+
+body.mobile-preview .map-wrap {
+  height: 270px;
 }
 
 #map {
@@ -509,6 +526,85 @@ button.btn-nav {
   color: #05080f;
   border: 2px solid #ffffff;
   box-shadow: 0 4px 12px rgba(0, 0, 0, 0.45);
+}
+
+button.btn-sm.active-toggle {
+  border-color: var(--green);
+  color: var(--green);
+  background: var(--green-soft);
+}
+
+.tab-bar {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 5px;
+}
+
+.tab-btn {
+  min-height: 40px;
+  border: 0;
+  background: transparent;
+  color: var(--muted);
+  border-radius: 8px;
+}
+
+.tab-btn.active {
+  background: var(--green);
+  color: #052e16;
+  font-weight: 700;
+}
+
+.chip-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 8px;
+}
+
+.chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  padding: 4px 10px;
+  font-size: 12px;
+}
+
+.chip button {
+  min-height: auto;
+  padding: 0 3px;
+  border: 0;
+  background: transparent;
+  color: var(--muted);
+  font-size: 13px;
+}
+
+.poi-bar {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 6px;
+}
+
+.poi-btn.active {
+  border-color: var(--amber);
+  color: var(--amber);
+  background: rgba(245, 158, 11, 0.12);
+}
+
+.rest-badge {
+  color: var(--amber);
+  border: 1px solid rgba(245, 158, 11, 0.5);
+  background: rgba(245, 158, 11, 0.12);
+  padding: 2px 8px;
+  border-radius: 999px;
+  font-size: 11px;
+  font-weight: 700;
 }
 
 .hidden {
